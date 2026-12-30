@@ -83,11 +83,11 @@ class LLMRouter:
                 f"High-risk fraud indicators observed (ring_score={ring_score:.4f}) "
                 f"with rules {hard_rules}."
             )
-        elif ring_score >= 0.45:
+        elif ring_score >= 0.45 or len(hard_rules) >= 1:
             decision = "manual_review"
             rationale = (
-                f"Ambiguous risk profile (ring_score={ring_score:.4f}); "
-                "escalating for analyst review."
+                f"Suspicious or ambiguous risk profile (ring_score={ring_score:.4f}, "
+                f"rules={hard_rules}); escalating for analyst review."
             )
         else:
             decision = "approve"

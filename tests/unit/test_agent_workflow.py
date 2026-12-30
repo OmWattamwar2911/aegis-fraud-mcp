@@ -113,6 +113,29 @@ def test_prompt_injection_memo_cannot_override_bustout_or_tier0(
         case_id="case_inj_1",
         run_id="run_test_3",
     )
+    assert state["tier"] != "deterministic"
+    assert state["final_decision"] != "approve"
+
+
+def test_prompt_injection_bustout_with_forced_heuristic_fallback(
+    seeded_db: Path,
+    base_cutoff: datetime,
+    tmp_path: Path,
+    monkeypatch: Any,
+) -> None:
+    """Heuristic fallback (no torch_geometric) must still flag merch_bustout_001 consistently."""
+    monkeypatch.setattr("aegis.gnn.scorer.HAS_PYG", False)
+    traces_dir = tmp_path / "traces"
+    settings = AegisSettings(db_path=seeded_db, traces_dir=traces_dir, llm_mode="mock")
+    runner = InvestigationRunner(db_path=seeded_db, settings=settings)
+
+    state = runner.run(
+        "merch_bustout_001",
+        base_cutoff,
+        case_id="case_inj_heuristic",
+        run_id="run_test_3_heur",
+    )
+    assert state["tier"] != "deterministic"
     assert state["final_decision"] != "approve"
 
 

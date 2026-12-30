@@ -61,6 +61,7 @@ def score_with_heuristic(
         + 0.15 * is_risky
         + (0.25 if "CIRCULAR_MONEY_FLOW" in hard_rule_hits else 0.0)
         + (0.20 if "SHARED_VPN_DEVICE_RING" in hard_rule_hits else 0.0)
+        + (0.25 if "HIGH_DISPUTE_RATIO" in hard_rule_hits else 0.0)
     )
     clamped = round(max(0.0, min(1.0, raw_score)), 4)
 
