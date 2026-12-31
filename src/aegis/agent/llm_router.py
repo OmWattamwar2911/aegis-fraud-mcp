@@ -55,7 +55,9 @@ class LLMRouter:
         mode = self.settings.llm_mode
         if mode == "mock":
             return self._mock_generate(tier, system_prompt, user_prompt, evidence_context or {})
-        if tier == "local_small" or mode == "ollama":
+        if mode == "ollama" or (
+            tier == "local_small" and mode not in {"openai_compat", "anthropic"}
+        ):
             return self._ollama_generate(system_prompt, user_prompt)
         if self.settings.frontier_provider == "anthropic" or mode == "anthropic":
             return self._anthropic_generate(system_prompt, user_prompt)
@@ -140,11 +142,20 @@ class LLMRouter:
 
     def _openai_compat_generate(self, system_prompt: str, user_prompt: str) -> LLMResponse:
         """Call OpenAI-compatible /chat/completions endpoint for Tier 2."""
+        import re
+        import time
+
         url = f"{self.settings.frontier_base_url.rstrip('/')}/chat/completions"
         headers = {
             "Authorization": f"Bearer {self.settings.frontier_api_key}",
             "Content-Type": "application/json",
         }
+        if "json" not in (system_prompt + user_prompt).lower():
+            system_prompt = f"{system_prompt}\nRespond with a valid JSON object only."
+        system_prompt = (
+            f"{system_prompt}\n"
+            "Do not call any tools or functions. Output only the final JSON object."
+        )
         body = {
             "model": self.settings.frontier_model,
             "temperature": 0.0,
@@ -154,14 +165,50 @@ class LLMRouter:
                 {"role": "user", "content": user_prompt},
             ],
         }
+        data: dict[str, object] | None = None
         with httpx.Client(timeout=60.0) as client:
-            resp = client.post(url, headers=headers, json=body)
-            resp.raise_for_status()
-            data = resp.json()
-        content = str(data["choices"][0]["message"]["content"])
+            for attempt in range(5):
+                try:
+                    resp = client.post(url, headers=headers, json=body)
+                    if resp.status_code in {429, 500, 502, 503, 504} and attempt < 4:
+                        retry_after = resp.headers.get("retry-after")
+                        if retry_after:
+                            wait_s = float(retry_after) + 1.0
+                        else:
+                            match = re.search(r"try again in ([0-9.]+)s", resp.text)
+                            wait_s = (
+                                (float(match.group(1)) + 1.0)
+                                if match
+                                else float(2 ** (attempt + 2))
+                            )
+                        time.sleep(min(wait_s, 60.0))
+                        continue
+                    if (
+                        resp.status_code == 400
+                        and (
+                            "tool_use_failed" in resp.text
+                            or "json_validate_failed" in resp.text
+                        )
+                        and attempt < 4
+                    ):
+                        body["temperature"] = 0.2
+                        continue
+                    if resp.is_error:
+                        raise RuntimeError(f"API error {resp.status_code}: {resp.text}")
+                    data = resp.json()
+                    break
+                except httpx.TransportError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(float(2 ** (attempt + 1)))
+        if data is None:
+            raise RuntimeError("API call failed after retries")
+        content = str(data["choices"][0]["message"]["content"])  # type: ignore[index]
         usage = data.get("usage", {})
-        tok_in = int(usage.get("prompt_tokens", len(system_prompt + user_prompt) // 4))
-        tok_out = int(usage.get("completion_tokens", len(content) // 4))
+        tok_in = int(
+            usage.get("prompt_tokens", len(system_prompt + user_prompt) // 4)  # type: ignore[union-attr]
+        )
+        tok_out = int(usage.get("completion_tokens", len(content) // 4))  # type: ignore[union-attr]
         return LLMResponse(
             content=content,
             token_input=tok_in,

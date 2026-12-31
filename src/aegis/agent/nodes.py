@@ -309,13 +309,40 @@ class WorkflowNodes:
             sp.set_attribute("estimated_cost_usd", resp.estimated_cost_usd)
 
         parsed = json.loads(resp.content)
+        valid_decisions = {
+            "approve",
+            "block",
+            "freeze_account",
+            "manual_review",
+            "insufficient_evidence",
+        }
+        decision_aliases = {
+            "reject": "block",
+            "deny": "block",
+            "decline": "block",
+            "flag": "manual_review",
+            "escalate": "manual_review",
+            "review": "manual_review",
+            "freeze": "freeze_account",
+        }
+        raw_decision = str(parsed.get("decision", "manual_review")).strip().lower()
+        normalized_decision = decision_aliases.get(raw_decision, raw_decision)
+        if normalized_decision not in valid_decisions:
+            normalized_decision = "manual_review"
         citations = [Citation(**c) for c in parsed.get("citations", [])]
+        raw_score = parsed.get("risk_score")
+        if raw_score is None:
+            raw_score = state.get("ring_score")
+        try:
+            risk_score = float(raw_score) if raw_score is not None else 0.5
+        except (TypeError, ValueError):
+            risk_score = 0.5
         report = FraudReport(
             case_id=state["case_id"],
             entity_id=state["entity_id"],
             as_of_timestamp=state["as_of_timestamp"],
-            decision=parsed.get("decision", "manual_review"),
-            risk_score=float(parsed.get("risk_score", state.get("ring_score", 0.5))),
+            decision=normalized_decision,
+            risk_score=risk_score,
             tier_used=tier,
             rationale=str(parsed.get("rationale", "")),
             citations=citations,
