@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>aegis-fraud-mcp — Cascading LangGraph Fraud-Investigation Agent</title>
-  <meta name="description" content="Cascading fraud-investigation agent built with Python 3.13, LangGraph, Pydantic, SQLite, NetworkX, and a read-only FastMCP tool server." />
+  <title>aegis-fraud-mcp — Local Cascading Fraud-Investigation Agent</title>
+  <meta name="description" content="A local cascading fraud-investigation agent in Python with LangGraph, Pydantic, temporal SQLite, NetworkX, and a read-only FastMCP tool server." />
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +33,7 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 96px;
+      scroll-padding-top: 28px;
       background-color: var(--bg);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -73,94 +73,12 @@
       font-family: var(--font-mono);
     }
 
-    /* Top Navigation */
-    .top-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      padding: 1rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(5, 5, 5, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 2rem;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: #FFFFFF;
-      color: #050505;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 15px;
-      letter-spacing: -0.04em;
-      transition: transform 300ms ease;
-    }
-
-    .brand-mark:hover {
-      transform: scale(1.05);
-    }
-
-    .nav-links {
-      display: none;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .nav-links a {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      padding: 0.42rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .nav-links a.active {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-    }
-
-    .nav-text-link {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: color 300ms ease;
-    }
-
-    .nav-text-link:hover {
-      color: var(--text-primary);
-    }
-
+    /* Floating Top-Right Repo Button */
     .btn-invert {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 50;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
@@ -277,6 +195,7 @@
       padding: 7rem 1.5rem 6.5rem;
       background: radial-gradient(circle at 50% 35%, #1A1A1A 0%, #050505 70%);
       border-bottom: 1px solid #161616;
+      scroll-margin-top: 28px;
     }
 
     .hero-inner {
@@ -326,11 +245,50 @@
       font-size: clamp(4.2rem, 13vw, 13vw);
       font-weight: 900;
       letter-spacing: -0.05em;
-      line-height: 0.86;
+      line-height: 1.08;
       color: var(--text-primary);
-      margin: 2.5rem 0;
+      margin: 2rem 0 2.5rem;
+      padding-bottom: 0.15em;
       font-style: normal;
       user-select: none;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+      color: var(--text-primary);
+      max-width: 66ch;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .hero-runtime {
+      margin-top: 0.75rem;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 66ch;
+    }
+
+    .hero-jump-links {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hero-jump-links a {
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: color 250ms ease, border-color 250ms ease;
+    }
+
+    .hero-jump-links a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .hero-bottom {
@@ -339,6 +297,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 1.5rem;
+      margin-top: 2.5rem;
     }
 
     .hero-meta {
@@ -402,7 +361,7 @@
     .section {
       padding: 6.5rem 0;
       border-bottom: 1px solid #141414;
-      scroll-margin-top: 96px;
+      scroll-margin-top: 28px;
     }
 
     .section-header {
@@ -413,12 +372,25 @@
     }
 
     .lead-headline {
-      font-size: clamp(1.9rem, 3.8vw, 3.25rem);
+      font-size: clamp(1.9rem, 3.8vw, 3.1rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.1;
-      max-width: 24ch;
+      max-width: 28ch;
       color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 68ch;
+      line-height: 1.6;
+    }
+
+    .section-sub code {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-size: 13px;
     }
 
     /* Bento Grid */
@@ -437,7 +409,7 @@
 
     .bento-dark {
       background: var(--surface-1);
-      border: 1px solid var(--glass-border);
+      border: 1px solid #262626;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -465,7 +437,7 @@
       font-size: 14px;
       color: var(--text-secondary);
       line-height: 1.65;
-      max-width: 46ch;
+      max-width: 48ch;
     }
 
     .bento-desc code {
@@ -544,6 +516,40 @@
     @keyframes floatBadge {
       0%, 100% { transform: rotate(-12deg) translateY(0px); }
       50% { transform: rotate(-12deg) translateY(-10px); }
+    }
+
+    /* 4-Block Plain-English Features */
+    .plain-grid {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .plain-card {
+      background: var(--surface-1);
+      border: 1px solid #262626;
+      border-radius: 1.5rem;
+      padding: 1.6rem;
+    }
+
+    .plain-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .plain-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .plain-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
     }
 
     /* Staggered Architecture Gallery */
@@ -730,7 +736,6 @@
       border: 1px solid var(--glass-border);
       border-radius: 1.5rem;
       overflow-x: auto;
-      margin-bottom: 1.5rem;
     }
 
     table {
@@ -780,28 +785,6 @@
     .mode-pill.is-cascading {
       border-color: rgba(255, 107, 80, 0.5);
       color: var(--accent);
-    }
-
-    .caveats-box {
-      background: #0D0D0D;
-      border: 1px solid var(--border);
-      border-radius: 1.25rem;
-      padding: 1.35rem 1.5rem;
-    }
-
-    .caveats-box ul {
-      margin-top: 0.75rem;
-      padding-left: 1.2rem;
-      display: grid;
-      gap: 0.45rem;
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    .caveats-box code {
-      font-family: var(--font-mono);
-      color: var(--text-primary);
-      font-size: 12px;
     }
 
     /* Hardening 6-Card Grid */
@@ -909,6 +892,18 @@
       white-space: pre;
     }
 
+    .code-note {
+      padding: 0 1.1rem 1rem;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .code-note code {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-size: 11.5px;
+    }
+
     .tree-panel {
       background: var(--surface-1);
       border: 1px solid var(--border);
@@ -961,6 +956,39 @@
     .tree-entry {
       color: var(--accent);
       font-weight: 600;
+    }
+
+    /* Limits Section */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .limit-card {
+      background: var(--surface-1);
+      border: 1px solid #262626;
+      border-radius: 1.5rem;
+      padding: 1.6rem;
+    }
+
+    .limit-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .limit-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .limit-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
     }
 
     /* Impact Footer */
@@ -1046,6 +1074,9 @@
       .bento-grid {
         grid-template-columns: 1fr 1fr;
       }
+      .plain-grid {
+        grid-template-columns: 1fr 1fr;
+      }
       .arch-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -1061,61 +1092,73 @@
       .quickstart-grid {
         grid-template-columns: 1.25fr 0.75fr;
       }
+      .limits-grid {
+        grid-template-columns: 1fr 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- Fixed Top Bar -->
-  <header class="top-nav">
-    <div class="nav-left">
-      <a href="#top" class="brand-mark" aria-label="aegis-fraud-mcp home">A.</a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#overview">Overview</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#hardening">Hardening</a>
-        <a href="#quickstart">Quickstart</a>
-      </nav>
-    </div>
-    <div class="nav-right">
-      <a class="nav-text-link" href="https://github.com/OmWattamwar2911/aegis-fraud-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn-invert" href="https://github.com/OmWattamwar2911/aegis-fraud-mcp" target="_blank" rel="noopener noreferrer">
-        <span>View Repo</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
-      </a>
-    </div>
-  </header>
+  <!-- Floating Top-Right Repo Button -->
+  <a class="btn-invert" href="https://github.com/OmWattamwar2911/aegis-fraud-mcp" target="_blank" rel="noopener noreferrer">
+    <span>View Repo</span>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+  </a>
 
   <!-- Fixed Floating Bottom Dock -->
   <nav class="bottom-dock" aria-label="Quick section dock">
     <a class="dock-btn" href="#overview" data-tooltip="Overview" title="Overview" aria-label="Overview">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     </a>
-    <a class="dock-btn" href="#architecture" data-tooltip="Architecture" title="Architecture" aria-label="Architecture">
+    <a class="dock-btn" href="#architecture" data-tooltip="Design" title="Design" aria-label="Design">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4l-5.5 5M12 11.5l5.5 5"/></svg>
     </a>
-    <a class="dock-btn" href="#benchmarks" data-tooltip="Benchmarks" title="Benchmarks" aria-label="Benchmarks">
+    <a class="dock-btn" href="#benchmarks" data-tooltip="Performance" title="Performance" aria-label="Performance">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     </a>
     <a class="dock-btn" href="#hardening" data-tooltip="Hardening" title="Hardening" aria-label="Hardening">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg>
     </a>
-    <a class="dock-btn" href="#quickstart" data-tooltip="Quickstart" title="Quickstart" aria-label="Quickstart">
+    <a class="dock-btn" href="#quickstart" data-tooltip="Getting started" title="Getting started" aria-label="Getting started">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l3 3-3 3M13 15h3"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+    </a>
+    <a class="dock-btn" href="#limits" data-tooltip="Limits" title="Limits" aria-label="Limits">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
     </a>
     <span class="dock-divider" aria-hidden="true"></span>
     <a class="dock-cta" href="#quickstart">RUN LOCAL</a>
   </nav>
 
   <!-- 1. Hero -->
-  <section id="top" class="hero">
+  <section id="hero" class="hero">
     <div class="hero-inner">
-      <div class="status-pill">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span class="label-meta" style="color: #EBEBEB;">CASCADING LANGGRAPH FRAUD-INVESTIGATION AGENT</span>
-      </div>
+      <div>
+        <div class="status-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="label-meta" style="color: #EBEBEB;">LOCAL PYTHON LIBRARY · CLI BENCHMARK · MCP SERVER</span>
+        </div>
 
-      <h1 class="hero-title">/aegis</h1>
+        <h1 class="hero-title">/aegis</h1>
+
+        <p class="hero-lead">
+          A local cascading fraud-investigation agent in Python with LangGraph and an MCP tool server.
+        </p>
+        <p class="hero-runtime">
+          Runs locally as a Python library, CLI benchmark suite, or MCP tool server &mdash; no hosted web app required.
+        </p>
+
+        <div class="hero-jump-links" aria-label="Section shortcuts">
+          <a href="#quickstart">Getting started</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#architecture">Design</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#benchmarks">Performance</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#hardening">Hardening</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#limits">Limits</a>
+        </div>
+      </div>
 
       <div class="hero-bottom">
         <div class="hero-meta">
@@ -1125,7 +1168,7 @@
             <span class="mono-badge">PY</span>
           </div>
           <div class="hero-sub">
-            <div>Built with Python 3.13, LangGraph &amp; MCP.</div>
+            <div>Built with Python 3.13, LangGraph &amp; FastMCP.</div>
             <div>Benchmarked live on Groq <code>openai/gpt-oss-20b</code>.</div>
           </div>
         </div>
@@ -1134,12 +1177,12 @@
     </div>
   </section>
 
-  <!-- 2. Overview & Bento Grid -->
+  <!-- 2. How It Works in Plain English -->
   <section id="overview" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="label-meta">01 / OVERVIEW</span>
-        <h2 class="lead-headline">Fraud routing that escalates only when needed and enforces verified evidence.</h2>
+        <span class="label-meta">01 / HOW IT WORKS IN PLAIN ENGLISH</span>
+        <h2 class="lead-headline">Skip the LLM on obvious cases, escalate only when the risk score is unclear.</h2>
       </div>
 
       <div class="bento-grid">
@@ -1149,10 +1192,11 @@
             <div class="bento-stat-grey">1.1s p50 Latency.</div>
           </div>
           <p class="bento-desc">
-            <code>select_triage_tier</code> in <code>src/aegis/agent/nodes.py</code> resolves clear low-risk
-            (<code>ring_score &lt; 0.15</code>, no hard rules) and clear high-risk (<code>ring_score &gt; 0.95</code> with hard rules)
-            cases at Tier 0 with zero LLM calls, routes mid-band (<code>0.45–0.65</code>) or high-dollar (<code>&gt;= $10,000</code>)
-            cases to Tier 2 <code>frontier_api</code>, and sends remaining cases to Tier 1 <code>local_small</code>.
+            44.8% lower estimated cost than Tier-2-only routing on a 20-scenario live Groq benchmark.
+            Every case first gathers read-only evidence from SQLite and NetworkX as of <code>as_of_timestamp</code>.
+            Clear low-risk cases (<code>ring_score &lt; 0.15</code>, no hard rules) and clear high-risk cases
+            (<code>ring_score &gt; 0.95</code> with hard rules) resolve deterministically at Tier 0 with zero LLM calls.
+            Only uncertain or high-dollar cases hit an LLM, and every output is verified before a verdict is returned.
           </p>
         </div>
 
@@ -1179,15 +1223,48 @@
           </div>
         </div>
       </div>
+
+      <div class="plain-grid">
+        <article class="plain-card">
+          <h3>Two tiers, one router</h3>
+          <p>
+            Clear low-risk or high-risk cases resolve without calling a frontier LLM; uncertain cases escalate to Tier 2 (<code>frontier_api</code>).
+          </p>
+        </article>
+
+        <article class="plain-card">
+          <h3>Time-aware evidence</h3>
+          <p>
+            Queries SQLite and NetworkX (with optional GNN fallback) as of <code>as_of_timestamp</code> so future data cannot leak into past investigations.
+          </p>
+        </article>
+
+        <article class="plain-card">
+          <h3>Proof before verdicts</h3>
+          <p>
+            Every <code>FraudReport</code> is checked against Pydantic contracts and citation verification before returning a decision.
+          </p>
+        </article>
+
+        <article class="plain-card">
+          <h3>Survives messy LLM outputs</h3>
+          <p>
+            Handles Groq's JSON-mode rule, phantom tool calls, enum drift (<code>"reject"</code> &rarr; <code>"block"</code>), explicit <code>null</code> scores, and <code>429</code> TPM rate limits.
+          </p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- 3. Staggered Architecture Gallery -->
+  <!-- 3. Design -->
   <section id="architecture" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="label-meta">02 / ARCHITECTURE</span>
-        <h2 class="lead-headline">Temporal isolation, tiered routing, and deterministic citation checks.</h2>
+        <span class="label-meta">02 / DESIGN</span>
+        <h2 class="lead-headline">How evidence, routing, and verification fit together.</h2>
+        <p class="section-sub">
+          The LangGraph pipeline in <code>src/aegis/agent/workflow.py</code> runs the same four stages on every investigation: collect point-in-time evidence, pick a tier in <code>src/aegis/agent/nodes.py</code>, synthesize a report via <code>src/aegis/agent/llm_router.py</code> if needed, and verify every cited ID and number.
+        </p>
       </div>
 
       <div class="arch-grid">
@@ -1210,12 +1287,10 @@
               </div>
             </div>
             <div class="arch-body">
-              <div class="label-meta">LLM_ROUTER.PY · TWO-TIER</div>
-              <h3 class="arch-title">Cascading Router</h3>
+              <div class="label-meta">SRC/AEGIS/AGENT/LLM_ROUTER.PY</div>
+              <h3 class="arch-title">Two-Tier Cascading Router</h3>
               <p class="arch-text">
-                <code>LLMRouter.generate</code> in <code>src/aegis/agent/llm_router.py</code> dispatches Tier 1
-                <code>local_small</code> to Ollama locally (or <code>frontier_model</code> in <code>api</code> mode) and
-                Tier 2 <code>frontier_api</code> to OpenAI-compatible <code>/chat/completions</code> or Anthropic <code>/v1/messages</code>.
+                <code>select_triage_tier</code> in <code>src/aegis/agent/nodes.py</code> routes clear cases to Tier 0 (<code>deterministic_resolve</code>), mid-band (<code>0.45&ndash;0.65</code>) or high-dollar (<code>&gt;= $10,000</code>) cases to Tier 2 (<code>frontier_api</code>), and the rest to Tier 1 (<code>local_small</code>). <code>LLMRouter.generate</code> in <code>src/aegis/agent/llm_router.py</code> sends Tier 1 to Ollama locally or to the configured API in <code>api</code> mode.
               </p>
             </div>
           </article>
@@ -1242,12 +1317,10 @@
               </div>
             </div>
             <div class="arch-body">
-              <div class="label-meta">NODES.PY · PYDANTIC</div>
-              <h3 class="arch-title">Deterministic Synthesis</h3>
+              <div class="label-meta">SRC/AEGIS/AGENT/WORKFLOW.PY</div>
+              <h3 class="arch-title">Normalization &amp; Citation Checks</h3>
               <p class="arch-text">
-                <code>llm_synthesize</code> normalizes enum aliases and null <code>risk_score</code> values before constructing
-                a strict <code>FraudReport</code>. <code>CitationVerifier</code> validates every cited ID and metric against
-                MCP tool outputs.
+                <code>llm_synthesize</code> normalizes drifted decision labels and null <code>risk_score</code> values before building a Pydantic <code>FraudReport</code>. <code>CitationVerifier</code> checks every cited ID and metric against tool outputs, allowing at most 1 retry before forcing <code>manual_review</code>.
               </p>
             </div>
           </article>
@@ -1276,11 +1349,10 @@
               </div>
             </div>
             <div class="arch-body">
-              <div class="label-meta">SQLITE · NETWORKX</div>
-              <h3 class="arch-title">MCP Tooling &amp; Temporal Safety</h3>
+              <div class="label-meta">SRC/AEGIS/MCP/SERVER.PY</div>
+              <h3 class="arch-title">Read-Only MCP Tools &amp; Time Cutoffs</h3>
               <p class="arch-text">
-                5 read-only FastMCP tools enforce <code>as_of_timestamp</code> cutoffs across SQLite and NetworkX,
-                sanitize memos with <code>&lt;untrusted_memo&gt;</code> isolation, and score rings via GraphSAGE or heuristic fallback.
+                5 read-only FastMCP tools read SQLite with <code>?mode=ro</code> and <code>PRAGMA query_only = ON</code>, filter every row strictly before <code>as_of_timestamp</code>, wrap memos in <code>&lt;untrusted_memo&gt;</code> tags, and score rings with GraphSAGE or heuristic fallback.
               </p>
             </div>
           </article>
@@ -1299,11 +1371,10 @@
               </div>
             </div>
             <div class="arch-body">
-              <div class="label-meta">PYTEST · 33 TESTS</div>
-              <h3 class="arch-title">Verification Suite</h3>
+              <div class="label-meta">TESTS/ · 33 PYTEST TESTS</div>
+              <h3 class="arch-title">Offline Test &amp; Eval Suite</h3>
               <p class="arch-text">
-                Covers temporal leakage boundaries, read-only FastMCP contracts, memo sanitization, citation verification
-                retry/fallback paths, CLI commands, and 150-scenario golden evaluation metrics.
+                33 tests across <code>tests/unit/</code> and <code>tests/adversarial/</code> verify temporal leakage boundaries, MCP contracts, citation retry/fallback, CLI commands, and 150-scenario golden evaluation metrics without needing an API key.
               </p>
             </div>
           </article>
@@ -1312,12 +1383,15 @@
     </div>
   </section>
 
-  <!-- 4. Live Groq Benchmarks -->
+  <!-- 4. Performance -->
   <section id="benchmarks" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="label-meta">03 / LIVE GROQ BENCHMARKS</span>
-        <h2 class="lead-headline">Measured live on Groq <code>openai/gpt-oss-20b</code>.</h2>
+        <span class="label-meta">03 / PERFORMANCE</span>
+        <h2 class="lead-headline">Live Groq API benchmark numbers.</h2>
+        <p class="section-sub">
+          20-scenario slice (<code>--quick 20 --mode all --backend-mode api</code>), live Groq API (<code>openai/gpt-oss-20b</code>), comparing <code>cascading</code> against <code>tier1_only</code> and <code>tier2_only</code>.
+        </p>
       </div>
 
       <div class="bench-controls">
@@ -1358,104 +1432,95 @@
           <tbody id="bench-tbody"></tbody>
         </table>
       </div>
-
-      <div class="caveats-box">
-        <div class="label-meta">BENCHMARK CAVEATS</div>
-        <ul>
-          <li><code>n = 20</code> stratified slice: each scenario shifts percentages by 5 percentage points and is not a universal guarantee.</li>
-          <li><code>p50 / p95</code> latencies on <code>tier1_only</code>, <code>tier2_only</code>, and the <code>cascading</code> tail include exponential backoff sleeps from Groq's free-tier <code>8,000 TPM</code> limit.</li>
-          <li>With the API-routing patch, <code>tier1_only</code> under <code>--backend-mode api</code> routed through <code>openai/gpt-oss-20b</code> on Groq rather than a local Ollama model.</li>
-          <li>Cost estimates reflect the token pricing rates configured in <code>src/aegis/agent/llm_router.py</code> (<code>$0.15/1M</code> input, <code>$0.60/1M</code> output).</li>
-        </ul>
-      </div>
     </div>
   </section>
 
-  <!-- 5. Live-LLM Hardening -->
+  <!-- 5. What Broke & How It Was Fixed -->
   <section id="hardening" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="label-meta">04 / LIVE-LLM HARDENING</span>
-        <h2 class="lead-headline">Six production fixes from live Groq API runs.</h2>
+        <span class="label-meta">04 / WHAT BROKE &amp; HOW IT WAS FIXED</span>
+        <h2 class="lead-headline">Six real failures fixed during live Groq runs.</h2>
       </div>
 
       <div class="hardening-grid">
         <article class="hardening-card">
           <div class="hardening-num">01 / ROUTER</div>
-          <h3>Tier 1 Ollama Fallback Fix</h3>
-          <p>Prevented <code>local_small</code> from silently calling local Ollama (<code>localhost:11434</code>) in <code>--backend-mode api</code> by gating Ollama to <code>mode not in {"openai_compat", "anthropic"}</code>.</p>
+          <h3>Tier 1 Ollama fallback in API mode</h3>
+          <p><code>LLMRouter.generate</code> used to send <code>local_small</code> to local Ollama (<code>localhost:11434</code>) even in <code>--backend-mode api</code>. Gated Ollama to <code>mode not in {"openai_compat", "anthropic"}</code> so API runs stay on the API backend.</p>
         </article>
 
         <article class="hardening-card">
           <div class="hardening-num">02 / JSON MODE</div>
-          <h3>Groq "json" Keyword Guard</h3>
-          <p>Groq returns HTTP <code>400</code> on <code>response_format: {"type": "json_object"}</code> if <code>"json"</code> is absent from messages. Appends <code>"Respond with a valid JSON object only."</code> when missing.</p>
+          <h3>Groq's "json" keyword rule</h3>
+          <p>Groq returns HTTP <code>400</code> for <code>response_format: {"type": "json_object"}</code> unless the word <code>"json"</code> appears in the messages. <code>_openai_compat_generate</code> appends <code>"Respond with a valid JSON object only."</code> whenever it is missing.</p>
         </article>
 
         <article class="hardening-card">
           <div class="hardening-num">03 / TOOL DRIFT</div>
-          <h3>Phantom Tool Call Retry</h3>
-          <p>Added an explicit no-tools system instruction and retried HTTP <code>400</code> <code>tool_use_failed</code> / <code>json_validate_failed</code> responses with <code>temperature = 0.2</code>.</p>
+          <h3>Phantom tool calls &amp; temperature retry</h3>
+          <p><code>openai/gpt-oss-20b</code> occasionally emitted tool-call syntax with no tools passed, causing HTTP <code>400</code> <code>tool_use_failed</code> or <code>json_validate_failed</code>. Added an explicit no-tools instruction and retried those 400s at <code>temperature = 0.2</code>.</p>
         </article>
 
         <article class="hardening-card">
           <div class="hardening-num">04 / ENUMS</div>
-          <h3>Pydantic Literal Alias Map</h3>
-          <p>Mapped drifted labels in <code>llm_synthesize</code>: <code>reject</code>/<code>deny</code>/<code>decline</code> &rarr; <code>block</code>, <code>flag</code>/<code>escalate</code>/<code>review</code> &rarr; <code>manual_review</code>, <code>freeze</code> &rarr; <code>freeze_account</code>, fallback <code>manual_review</code>.</p>
+          <h3>Pydantic enum drift alias map</h3>
+          <p>Live models returned labels outside the <code>Decision</code> literal, such as <code>"reject"</code>. <code>llm_synthesize</code> maps <code>reject</code>/<code>deny</code>/<code>decline</code> &rarr; <code>block</code>, <code>flag</code>/<code>escalate</code>/<code>review</code> &rarr; <code>manual_review</code>, <code>freeze</code> &rarr; <code>freeze_account</code>, and falls back to <code>manual_review</code>.</p>
         </article>
 
         <article class="hardening-card">
           <div class="hardening-num">05 / NULL SAFETY</div>
-          <h3>Null-Safe risk_score</h3>
-          <p>Guarded explicit JSON <code>"risk_score": null</code> (which caused <code>TypeError</code> in <code>float()</code>) by falling back to <code>state.get("ring_score")</code> and catching <code>(TypeError, ValueError)</code>.</p>
+          <h3>Explicit JSON null on risk_score</h3>
+          <p>When a model returned <code>"risk_score": null</code>, <code>float(raw_score)</code> raised <code>TypeError</code>. <code>llm_synthesize</code> now falls back to <code>state.get("ring_score")</code> when <code>raw_score is None</code> and catches <code>(TypeError, ValueError)</code>.</p>
         </article>
 
         <article class="hardening-card">
           <div class="hardening-num">06 / RETRIES</div>
-          <h3>Rate-Limit &amp; Transport Backoff</h3>
-          <p>5-attempt loop in <code>_openai_compat_generate</code> parses <code>retry-after</code> or <code>"try again in Xs"</code> (60s cap) on <code>429</code>/<code>5xx</code> and backs off exponentially on <code>httpx.TransportError</code>.</p>
+          <h3>429 TPM limits &amp; DNS transport drops</h3>
+          <p><code>_openai_compat_generate</code> runs up to 5 attempts, parsing <code>retry-after</code> or <code>"try again in Xs"</code> (capped at 60s) on <code>429</code>/<code>5xx</code> and backing off exponentially on <code>httpx.TransportError</code>.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 6. Quickstart & Repo Layout -->
+  <!-- 6. Getting Started & Repository Layout -->
   <section id="quickstart" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="label-meta">05 / QUICKSTART &amp; REPOSITORY LAYOUT</span>
-        <h2 class="lead-headline">Run locally on Windows PowerShell.</h2>
+        <span class="label-meta">05 / GETTING STARTED &amp; REPOSITORY LAYOUT</span>
+        <h2 class="lead-headline">Start offline with zero keys, then optionally run live Groq benchmarks.</h2>
       </div>
 
       <div class="quickstart-grid">
         <div class="code-stack">
           <div class="code-panel">
             <div class="code-header">
-              <span class="label-meta">1. GROQ API ENV VARS (POWERSHELL)</span>
-              <button class="copy-btn" type="button" data-copy="cmd-env">Copy</button>
+              <span class="label-meta">1. ZERO-KEY QUICKSTART (POWERSHELL)</span>
+              <button class="copy-btn" type="button" data-copy="cmd-zero">Copy</button>
             </div>
-            <pre class="code-body" id="cmd-env">$env:AEGIS_FRONTIER_API_KEY = "gsk_your_groq_api_key_here"
-$env:AEGIS_FRONTIER_BASE_URL = "https://api.groq.com/openai/v1"
-$env:AEGIS_FRONTIER_MODEL = "openai/gpt-oss-20b"</pre>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-header">
-              <span class="label-meta">2. LIVE BENCHMARKS</span>
-              <button class="copy-btn" type="button" data-copy="cmd-bench">Copy</button>
-            </div>
-            <pre class="code-body" id="cmd-bench">python -m aegis.eval.run_benchmarks --quick 5 --mode cascading --backend-mode api
-python -m aegis.eval.run_benchmarks --quick 20 --mode all --backend-mode api</pre>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-header">
-              <span class="label-meta">3. PYTEST (33 TESTS) &amp; RUFF LINT</span>
-              <button class="copy-btn" type="button" data-copy="cmd-test">Copy</button>
-            </div>
-            <pre class="code-body" id="cmd-test">Remove-Item Env:AEGIS_FRONTIER_API_KEY, Env:AEGIS_FRONTIER_BASE_URL, Env:AEGIS_FRONTIER_MODEL -ErrorAction SilentlyContinue
-pytest -v
+            <pre class="code-body" id="cmd-zero">git clone https://github.com/OmWattamwar2911/aegis-fraud-mcp.git
+cd aegis-fraud-mcp
+pip install -e .
+Remove-Item Env:AEGIS_FRONTIER_API_KEY, Env:AEGIS_FRONTIER_BASE_URL, Env:AEGIS_FRONTIER_MODEL -ErrorAction SilentlyContinue
+pytest
 ruff check src tests scripts</pre>
+            <p class="code-note">
+              Install <code>pip install -e ".[dev]"</code> if <code>pytest</code> or <code>ruff</code> are not already in your environment. Clear session <code>AEGIS_FRONTIER_*</code> variables so <code>test_get_settings_defaults</code> sees default empty settings.
+            </p>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="label-meta">2. LIVE GROQ BENCHMARK (SUPPLY YOUR OWN API KEY)</span>
+              <button class="copy-btn" type="button" data-copy="cmd-groq">Copy</button>
+            </div>
+            <pre class="code-body" id="cmd-groq">$env:AEGIS_FRONTIER_API_KEY = "gsk_your_groq_api_key_here"
+$env:AEGIS_FRONTIER_BASE_URL = "https://api.groq.com/openai/v1"
+$env:AEGIS_FRONTIER_MODEL = "openai/gpt-oss-20b"
+python -m aegis.eval.run_benchmarks --quick 20 --mode all --backend-mode api</pre>
+            <p class="code-note">
+              For a smaller 5-scenario smoke test, run <code>python -m aegis.eval.run_benchmarks --quick 5 --mode cascading --backend-mode api</code>.
+            </p>
           </div>
         </div>
 
@@ -1537,7 +1602,44 @@ ruff check src tests scripts</pre>
     </div>
   </section>
 
-  <!-- 7. Impact Footer -->
+  <!-- 7. Limits -->
+  <section id="limits" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="label-meta">06 / LIMITS</span>
+        <h2 class="lead-headline">What these numbers do and do not prove.</h2>
+      </div>
+
+      <div class="limits-grid">
+        <article class="limit-card">
+          <h3>Small live sample (<code>n = 20</code>)</h3>
+          <p>Each scenario shifts a metric by 5 percentage points; do not read <code>1.00</code> or <code>0.00</code> scores as universal guarantees.</p>
+        </article>
+
+        <article class="limit-card">
+          <h3>Rate-limit waits inside latency</h3>
+          <p><code>p50 / p95</code> latencies on <code>tier1_only</code>, <code>tier2_only</code>, and the <code>cascading</code> tail include exponential backoff sleeps from Groq's free-tier <code>8,000 TPM</code> limit.</p>
+        </article>
+
+        <article class="limit-card">
+          <h3>API-mode Tier 1 routing</h3>
+          <p>In <code>--backend-mode api</code>, <code>tier1_only</code> routed through <code>openai/gpt-oss-20b</code> on Groq instead of a local Ollama model.</p>
+        </article>
+
+        <article class="limit-card">
+          <h3>Configured pricing rates</h3>
+          <p><code>Cost / 1k (USD)</code> reflects the token pricing constants configured in <code>src/aegis/agent/llm_router.py</code> (<code>$0.15/1M</code> input, <code>$0.60/1M</code> output).</p>
+        </article>
+
+        <article class="limit-card">
+          <h3>Not a hosted service</h3>
+          <p>No web backend or public API is deployed; users run it locally with Python and their own API key for live calls.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Impact Footer -->
   <footer class="footer-section">
     <div class="container">
       <div class="footer-display">
@@ -1555,7 +1657,7 @@ ruff check src tests scripts</pre>
           <a class="social-circle" href="https://github.com/OmWattamwar2911/aegis-fraud-mcp" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.72 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
           </a>
-          <a class="social-circle" href="#top" aria-label="Portfolio" title="Portfolio">
+          <a class="social-circle" href="#hero" aria-label="Back to top" title="Back to top">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>
           </a>
           <a class="social-circle" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
@@ -1725,7 +1827,7 @@ ruff check src tests scripts</pre>
         });
       }
 
-      var sectionIds = ["overview", "architecture", "benchmarks", "hardening", "quickstart"];
+      var sectionIds = ["overview", "architecture", "benchmarks", "hardening", "quickstart", "limits"];
       var topNavLinks = document.querySelectorAll(".nav-links a");
       var dockLinks = document.querySelectorAll(".dock-btn");
 
